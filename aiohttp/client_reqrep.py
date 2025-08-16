@@ -985,6 +985,13 @@ class ClientRequest:
         # host_port_subcomponent is None when the URL is a relative URL.
         # but we know we do not have a relative URL here.
         assert host is not None
+
+        # If host is a literal IPv6 with a scope ID (e.g. [fe80::abcd:1234%eth0]),
+        # remove the scope ID which is irrelevant for the server and may cause an error.
+        if host.startswith("[") and "%" in host:
+            scope_id = host[host.find("%"):host.find("]")]
+            host = host.replace(scope_id, "")
+        
         self.headers[hdrs.HOST] = host
 
         if not headers:
